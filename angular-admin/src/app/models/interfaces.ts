@@ -16,6 +16,7 @@ export interface Plato {
   precio: number;
   ingredientes: string[];
   estado: EstadoPlato;
+  imagen?: string;
 }
 
 export interface Pedido {
@@ -24,6 +25,7 @@ export interface Pedido {
   platoId: number;
   usuarioId: number;
   fecha: string;      // AAAA-MM-DD
+  hora?: string;
   cantidad: number;
   precioUnitario: number;
   precioTotal: number;
