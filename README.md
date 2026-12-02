@@ -20,6 +20,7 @@
 | Módulo | Tecnología | Puerto | Avance | Propósito |
 | :--- | :--- | :---: | :---: | :--- |
 | `core-js/` | JavaScript ES Modules (`node:test`) | — | 1 | Lógica de dominio, modelos POO, validadores y estadísticas reutilizadas por todos los módulos. |
+| `api-express/` | Express + JWT + bcryptjs | `3000` | 5 | API REST con roles y persistencia en JSON. |
 | `api-mock/` | `json-server` + `server.mjs` | `3000` | 1 y 3 | API REST compartida (`usuarios`, `platos`, `pedidos`) con validaciones y generación de códigos `PED-XXXX`. |
 | `angular-admin/` | Angular + Bootstrap 5 + Vitest | `4200` | 1 y 3 | Panel administrativo para CRUD de platos y aprobación/rechazo de pedidos. |
 | `react-estudiante/` | React 19 + Vite + Fetch/Axios/Alova | `5173` | 2 y 3 | Portal autenticado para estudiantes (catálogo, detalle, registro y gestión de pedidos). |
@@ -30,14 +31,14 @@
 
 ## Guía Rápida de Ejecución
 
-> **Orden recomendado:** levantar primero `api-mock` en el puerto `3000`, ya que Angular, React, Vue y Next.js consumen esa misma API REST.
+> Para ejecutar el Avance 5, inicia Express antes de los cuatro frontends. Express y `api-mock` usan el mismo puerto. Ejecuta un solo backend a la vez.
 
 ```bash
 # 1. Pruebas del núcleo JS (12 tests)
 cd core-js && node --test
 
-# 2. API REST simulada (http://localhost:3000)
-cd api-mock && npm install && npm run api
+# 2. API Express (http://localhost:3000)
+cd api-express && npm install && npm run preparar-db && npm run dev
 
 # 3. Panel Admin Angular (http://localhost:4200)
 cd angular-admin && npm install && npm run sync-core && npm start
@@ -53,6 +54,8 @@ cd next-publico && npm install && npm run sync-core && npm run dev
 ```
 
 * **Cuenta demo de estudiante (React `/login`):** `u20231234@utp.edu.pe` / `est123` *(incluye botón de autocompletado)*.
+
+* **Cuenta demo de administrador (Angular):** `admin1@utp.edu.pe` / `admin123`.
 
 ---
 
@@ -137,6 +140,30 @@ Dos aplicaciones públicas adicionales sobre el mismo contrato REST (`http://loc
   * `/pedidos/buscar` y `/pedidos/redireccionar`: Búsqueda pública de orden con redirección en servidor (`redirect`).
   * `/pedidos/[codigo]`: Seguimiento SSR validando formato con `esCodigoPedido` de `core-js`, mostrando estado, fecha y hora de recojo, y vista de no encontrado si no existe.
 * **Tema persistente sin parpadeo:** Script inicial en `app/layout.js` + `NavbarPublico.js` (`localStorage`), manteniendo el modo oscuro incluso tras búsquedas y redirecciones SSR.
+
+---
+
+## Avance 5 – Backend Express con JWT e Integración Final (Semana 17)
+
+Express reemplaza a `json-server` como API compartida de los cuatro frontends en `http://localhost:3000`.
+
+### 1. API REST y Persistencia (`api-express` · Puerto 3000)
+
+* La API organiza rutas, controladores, middlewares y datos en `src/`. Persiste en `db.json` con `fs/promises` y reutiliza `core-js` para validar pedidos y calcular estadísticas.
+* Antes de iniciar Express, ejecuta `npm run preparar-db`. El comando crea la base a partir de `api-mock/db.json` si hace falta y migra las contraseñas en texto claro mediante `bcryptjs`.
+* `GET /estadisticas` requiere un JWT válido.
+
+### 2. Autenticación e Integración de los Frontends
+
+* **JWT.** `POST /auth/login` devuelve un token válido por dos horas. Configura `JWT_SECRETO` para mantener las sesiones tras reiniciar el servidor. Si se omite, Express genera un secreto al arrancar.
+* **React (`react-estudiante`).** Inicia sesión con Express y adjunta el JWT mediante Fetch, Axios y Alova. Cada estudiante accede a sus propios pedidos.
+* **Angular (`angular-admin`).** Admite cuentas administradoras y adjunta el JWT mediante un interceptor para gestionar platos y aprobar o rechazar pedidos.
+* **Vue y Next.js (`vue-kiosko` y `next-publico`).** Consumen `GET /platos` y `GET /pedidos/publicos`. El seguimiento público muestra el estado del pedido y sus datos de recojo.
+
+### 3. Pruebas del API (`postman`)
+
+* Importa [la colección del Avance 5](postman/foodcampus-avance5.postman_collection.json) y ejecuta las solicitudes en orden con la base demo. Los logins guardan los tokens de estudiante y administrador en la colección.
+* Para practicar con la API de los avances anteriores, ejecuta `npm install` y `npm run api` en `api-mock/` y usa la colección del Avance 1.
 
 ---
 

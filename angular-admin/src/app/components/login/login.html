@@ -1,0 +1,21 @@
+<section class="fc-card p-4 mx-auto" style="max-width: 28rem;">
+  <h1 class="h4 mb-4">Acceso administrativo</h1>
+  @if (error()) {
+    <div class="alert alert-danger" role="alert">{{ error() }}</div>
+  }
+  <form #formulario="ngForm" (ngSubmit)="iniciarSesion()">
+    <div class="mb-3">
+      <label class="form-label" for="correo-admin">Correo institucional</label>
+      <input class="form-control" id="correo-admin" name="correo" type="email" autocomplete="username"
+        [(ngModel)]="correo" email required />
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="password-admin">Contraseña</label>
+      <input class="form-control" id="password-admin" name="password" type="password"
+        autocomplete="current-password" [(ngModel)]="password" required />
+    </div>
+    <button class="btn fc-btn-brand w-100" type="submit" [disabled]="formulario.invalid || cargando()">
+      {{ cargando() ? 'Ingresando…' : 'Iniciar sesión' }}
+    </button>
+  </form>
+</section>

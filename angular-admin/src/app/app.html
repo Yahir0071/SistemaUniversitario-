@@ -1,4 +1,8 @@
-<app-navbar />
+<app-navbar [sesionActiva]="!!auth.token()" (cerrarSesion)="auth.logout()" />
 <main class="container py-4" style="min-height: calc(100vh - 70px);">
-  <router-outlet />
+  @if (auth.token()) {
+    <router-outlet />
+  } @else {
+    <app-login />
+  }
 </main>

@@ -16,7 +16,7 @@ export async function generateMetadata({ params }) {
 async function obtenerPedidoPorCodigo(codigo) {
   if (!esCodigoPedido(codigo)) return { formatoInvalido: true };
   try {
-    const res = await fetch(`${API_URL}/pedidos?codigo=${encodeURIComponent(codigo)}`, { cache: 'no-store' });
+    const res = await fetch(`${API_URL}/pedidos/publicos?codigo=${encodeURIComponent(codigo)}`, { cache: 'no-store' });
     if (!res.ok) return null;
     const pedidos = await res.json();
     if (!pedidos || pedidos.length === 0) return null;
@@ -120,11 +120,6 @@ export default async function DetallePedidoPorCodigo({ params }) {
             <div className="col-sm-6">
               <span className="small d-block text-muted-fc" style={{ fontSize: '0.75rem' }}>Cantidad</span>
               <strong style={{ color: 'var(--ink)' }}>{pedido.cantidad} unidad(es)</strong>
-            </div>
-
-            <div className="col-sm-6">
-              <span className="small d-block text-muted-fc" style={{ fontSize: '0.75rem' }}>Indicaciones</span>
-              <span className="small text-muted-fc">{pedido.notas || 'Sin notas adicionales'}</span>
             </div>
 
             <div className="col-sm-6">

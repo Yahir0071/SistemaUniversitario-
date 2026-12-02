@@ -48,7 +48,7 @@ async function obtenerDetalle(id) {
   try {
     const [resPlato, resPedidos] = await Promise.all([
       fetch(`${API_URL}/platos/${encodeURIComponent(id)}`, { cache: 'no-store' }),
-      fetch(`${API_URL}/pedidos?platoId=${encodeURIComponent(id)}`, { cache: 'no-store' }),
+      fetch(`${API_URL}/pedidos/publicos?platoId=${encodeURIComponent(id)}`, { cache: 'no-store' }),
     ]);
     if (!resPlato.ok) return null;
     const plato = await resPlato.json();

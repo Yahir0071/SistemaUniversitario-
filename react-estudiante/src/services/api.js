@@ -2,6 +2,16 @@ import axios from 'axios';
 
 export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '');
 
+export const TOKEN_KEY = 'foodcampus_token';
+
+export function obtenerToken() {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
 export class ErrorHttp extends Error {
   constructor(status) {
     const mensajes = {
@@ -22,11 +32,23 @@ export async function leerRespuesta(response) {
 }
 
 export async function consultar(ruta, signal) {
-  const response = await fetch(`${API_URL}${ruta}`, { signal, cache: 'no-store' });
+  const token = obtenerToken();
+  const response = await fetch(`${API_URL}${ruta}`, {
+    signal,
+    cache: 'no-store',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
   return leerRespuesta(response);
 }
 
 export const api = axios.create({ baseURL: API_URL, timeout: 10000 });
+api.interceptors.request.use((config) => {
+  const token = obtenerToken();
+  if (token && config.url !== '/auth/login') {
+    config.headers.set('Authorization', `Bearer ${token}`);
+  }
+  return config;
+});
 api.interceptors.response.use(
   (response) => response,
   (error) => Promise.reject(error.response

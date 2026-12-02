@@ -2,12 +2,16 @@ import { createAlova } from 'alova';
 import adapterFetch from 'alova/fetch';
 import ReactHook from 'alova/react';
 import { Pedido } from '../core/modelos.js';
-import { API_URL, api, leerRespuesta } from './api.js';
+import { API_URL, api, leerRespuesta, obtenerToken } from './api.js';
 
 const alova = createAlova({
   baseURL: API_URL,
   statesHook: ReactHook,
   requestAdapter: adapterFetch(),
+  beforeRequest: (metodo) => {
+    const token = obtenerToken();
+    if (token) metodo.config.headers.Authorization = `Bearer ${token}`;
+  },
   responded: leerRespuesta,
   timeout: 10000,
 });

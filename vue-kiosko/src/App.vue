@@ -195,7 +195,7 @@ export default {
       try {
         const [resPlatos, resPedidos] = await Promise.all([
           fetch(`${API_URL}/platos`),
-          fetch(`${API_URL}/pedidos`),
+          fetch(`${API_URL}/pedidos/publicos`),
         ]);
         if (!resPlatos.ok || !resPedidos.ok) {
           throw new Error(`No se pudo conectar con la API REST en ${API_URL}.`);

@@ -13,19 +13,24 @@
       </span>
     </a>
 
-    <nav class="fc-nav-pill-group order-3 order-md-2 mx-auto mx-md-0">
-      <a class="fc-nav-link" routerLink="/platos" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
-        Menú de Platos
-      </a>
-      <a class="fc-nav-link" routerLink="/platos/nuevo" routerLinkActive="active">
-        Nuevo Plato
-      </a>
-      <a class="fc-nav-link" routerLink="/pedidos" routerLinkActive="active">
-        Pedidos
-      </a>
-    </nav>
+    @if (sesionActiva()) {
+      <nav class="fc-nav-pill-group order-3 order-md-2 mx-auto mx-md-0">
+        <a class="fc-nav-link" routerLink="/platos" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+          Menú de Platos
+        </a>
+        <a class="fc-nav-link" routerLink="/platos/nuevo" routerLinkActive="active">
+          Nuevo Plato
+        </a>
+        <a class="fc-nav-link" routerLink="/pedidos" routerLinkActive="active">
+          Pedidos
+        </a>
+      </nav>
+    }
 
     <div class="d-flex align-items-center gap-2 order-2 order-md-3">
+      @if (sesionActiva()) {
+        <button type="button" class="btn btn-sm fc-btn-outline" (click)="cerrarSesion.emit()">Cerrar sesión</button>
+      }
       <div class="fc-theme-switch" role="group" aria-label="Cambiar tema">
         <button
           type="button"

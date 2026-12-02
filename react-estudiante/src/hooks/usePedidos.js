@@ -12,7 +12,7 @@ export function usePedidos(usuarioId) {
   );
   const [guardando, setGuardando] = useState(false);
   const mutacionActiva = useRef(false);
-  // La API simulada admite filtros, pero el portal también verifica la pertenencia.
+  // El portal comprueba la pertenencia antes de mostrar los pedidos.
   const datos = data?.filter((pedido) => String(pedido.usuarioId) === String(usuarioId)) ?? [];
 
   async function actualizar() {
