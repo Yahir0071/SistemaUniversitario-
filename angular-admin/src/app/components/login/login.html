@@ -18,4 +18,7 @@
       {{ cargando() ? 'Ingresando…' : 'Iniciar sesión' }}
     </button>
   </form>
+  <button class="btn btn-sm fc-btn-outline w-100 mt-3" type="button" (click)="cargarDemo()" [disabled]="cargando()">
+    Usar cuenta demo de administrador
+  </button>
 </section>

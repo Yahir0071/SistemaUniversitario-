@@ -16,6 +16,12 @@ export class Login {
   protected readonly cargando = signal(false);
   protected readonly error = signal('');
 
+  protected cargarDemo() {
+    this.correo = 'admin1@utp.edu.pe';
+    this.password = 'admin123';
+    this.error.set('');
+  }
+
   protected iniciarSesion() {
     if (this.cargando()) return;
     this.cargando.set(true);
