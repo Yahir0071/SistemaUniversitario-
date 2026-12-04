@@ -222,6 +222,21 @@ export async function crearPedido(req, res) {
             );
         }
 
+        const duplicado = db.pedidos.some(
+            p =>
+                p.estado !== 'rechazada' &&
+                Number(p.usuarioId) === Number(usuarioId) &&
+                p.fecha === datos.fecha &&
+                (p.hora || p.creadoEn?.slice(11, 16)) === datos.hora
+        );
+
+        if (duplicado) {
+            throw new ErrorAPI(
+                409,
+                'Ya tienes un pedido activo para esa fecha y hora'
+            );
+        }
+
         const nuevo = {
             ...datosPedido,
             id: siguienteId(db.pedidos),

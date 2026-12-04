@@ -1,5 +1,5 @@
-import { createContext, useContext, useState } from 'react';
-import { api, obtenerToken, TOKEN_KEY } from '../services/api.js';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { api, EVENTO_SESION_EXPIRADA, obtenerToken, TOKEN_KEY } from '../services/api.js';
 import { esCorreoUTP } from '../core/validadores.js';
 
 const AuthContext = createContext(null);
@@ -40,7 +40,7 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const logout = () => {
+  const logout = useCallback(() => {
     setUsuario(null);
     try {
       localStorage.removeItem(TOKEN_KEY);
@@ -48,7 +48,12 @@ export function AuthProvider({ children }) {
     } catch {
       // Ignorar error de almacenamiento
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener(EVENTO_SESION_EXPIRADA, logout);
+    return () => window.removeEventListener(EVENTO_SESION_EXPIRADA, logout);
+  }, [logout]);
 
   return (
     <AuthContext.Provider value={{ usuario, estaAutenticado: Boolean(usuario), login, logout }}>

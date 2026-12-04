@@ -3,12 +3,25 @@ import axios from 'axios';
 export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '');
 
 export const TOKEN_KEY = 'foodcampus_token';
+export const EVENTO_SESION_EXPIRADA = 'foodcampus:sesion-expirada';
 
 export function obtenerToken() {
   try {
     return localStorage.getItem(TOKEN_KEY);
   } catch {
     return null;
+  }
+}
+
+function notificarSesionExpirada() {
+  if (!obtenerToken()) return;
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // Ignorar error de almacenamiento
+  }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(EVENTO_SESION_EXPIRADA));
   }
 }
 
@@ -27,7 +40,10 @@ export class ErrorHttp extends Error {
 }
 
 export async function leerRespuesta(response) {
-  if (!response.ok) throw new ErrorHttp(response.status);
+  if (!response.ok) {
+    if (response.status === 401) notificarSesionExpirada();
+    throw new ErrorHttp(response.status);
+  }
   return response.json();
 }
 
@@ -51,7 +67,12 @@ api.interceptors.request.use((config) => {
 });
 api.interceptors.response.use(
   (response) => response,
-  (error) => Promise.reject(error.response
-    ? new ErrorHttp(error.response.status)
-    : new Error('No se pudo conectar con el API de FoodCampus.'))
+  (error) => {
+    if (error.response?.status === 401 && error.config?.url !== '/auth/login') {
+      notificarSesionExpirada();
+    }
+    return Promise.reject(error.response
+      ? new ErrorHttp(error.response.status)
+      : new Error('No se pudo conectar con el API de FoodCampus.'));
+  }
 );

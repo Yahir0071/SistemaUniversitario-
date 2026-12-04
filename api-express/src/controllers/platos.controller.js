@@ -30,7 +30,10 @@ function prepararPlato(datos) {
             ? datos.categoria.trim() : '',
         precio: Number(datos.precio),
         ingredientes: datos.ingredientes,
-        estado: datos.estado
+        estado: datos.estado,
+        ...(datos.imagen !== undefined
+            ? { imagen: typeof datos.imagen === 'string' ? datos.imagen.trim() : '' }
+            : {})
     };
 
     const errores = validarPlato(plato);
